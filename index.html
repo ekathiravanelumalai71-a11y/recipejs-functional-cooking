@@ -15,6 +15,11 @@
 
 	<main>
 		<section class="controls">
+			<div class="controls-top">
+				<input id="search-input" type="search" placeholder="Search recipes or ingredients..." aria-label="Search recipes">
+				<button class="btn" id="favorites-toggle" aria-pressed="false">♡ Favorites</button>
+				<div id="recipe-counter">Showing 0 of 0 recipes</div>
+			</div>
 			<div class="btn-group" role="group" aria-label="Filters">
 				<button class="btn filter-btn" data-filter="all">All Recipes</button>
 				<button class="btn filter-btn" data-filter="easy">Easy</button>

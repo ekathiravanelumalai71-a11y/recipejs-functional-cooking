@@ -96,8 +96,75 @@ const renderRecipes = (recipesToRender) => {
 	console.log('Rendering complete! Total recipes:', recipesToRender.length);
 };
 
-// Initialize: Render all recipes when page loads
-renderRecipes(recipes);
+/* -----------------------------
+   Functional Filter & Sort
+   ----------------------------- */
+
+// Pure filter functions (do not mutate data)
+const filterFns = {
+	all: () => true,
+	easy: (r) => r.difficulty === 'easy',
+	medium: (r) => r.difficulty === 'medium',
+	hard: (r) => r.difficulty === 'hard',
+	quick: (r) => r.time < 30
+};
+
+// Comparator functions for sorting (pure)
+const sortFns = {
+	none: null,
+	name: (a, b) => a.title.localeCompare(b.title),
+	time: (a, b) => a.time - b.time
+};
+
+// App state (simple, immutable primitives)
+let currentFilter = 'all';
+let currentSort = 'none';
+
+// Central update function: combine filter + sort and render
+const updateDisplay = () => {
+	const filterFn = filterFns[currentFilter] || filterFns.all;
+	const comparator = sortFns[currentSort] || null;
+
+	// Use .filter() and .slice() to avoid mutating `recipes`
+	const filtered = recipes.filter(filterFn);
+	const result = comparator ? filtered.slice().sort(comparator) : filtered;
+
+	renderRecipes(result);
+};
+
+// Wire up UI buttons (filters)
+const setupControls = () => {
+	const filterButtons = document.querySelectorAll('.filter-btn');
+	const sortButtons = document.querySelectorAll('.sort-btn');
+
+	const setActive = (nodeList, key, valueAttr) => {
+		nodeList.forEach(btn => btn.classList.toggle('active', btn.dataset[valueAttr] === key));
+	};
+
+	filterButtons.forEach(btn => {
+		btn.addEventListener('click', () => {
+			currentFilter = btn.dataset.filter;
+			setActive(filterButtons, currentFilter, 'filter');
+			updateDisplay();
+		});
+	});
+
+	sortButtons.forEach(btn => {
+		btn.addEventListener('click', () => {
+			currentSort = btn.dataset.sort;
+			setActive(sortButtons, currentSort, 'sort');
+			updateDisplay();
+		});
+	});
+
+	// Initialize active states
+	setActive(filterButtons, currentFilter, 'filter');
+	setActive(sortButtons, currentSort, 'sort');
+};
+
+// Initialize app
+setupControls();
+updateDisplay();
 
 // Helpful logs
 console.log('Total recipes:', recipes.length);
